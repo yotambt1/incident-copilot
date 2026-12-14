@@ -3,3 +3,6 @@ line-length = 110
 [lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501"]
+
+[lint.isort]
+known-first-party = ["app"]

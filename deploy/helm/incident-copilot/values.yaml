@@ -1,0 +1,29 @@
+image:
+  repository: ghcr.io/yotambt1/incident-copilot
+  tag: latest
+  pullPolicy: IfNotPresent
+
+env:
+  PROMETHEUS_URL: http://kube-prometheus-stack-prometheus.monitoring:9090
+  LOKI_URL: ""
+  PUBLIC_URL: ""
+
+# Secrets are read from an existing Secret (create it yourself or with External Secrets):
+#   kubectl create secret generic incident-copilot \
+#     --from-literal=ANTHROPIC_API_KEY=... --from-literal=WEBHOOK_TOKEN=... --from-literal=SLACK_WEBHOOK_URL=...
+existingSecret: incident-copilot
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+# Read-only access to pods and events, so briefs include cluster state.
+rbac:
+  create: true
+  clusterWide: true      # false = only the namespaces listed below
+  namespaces: []
+
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 256Mi}
