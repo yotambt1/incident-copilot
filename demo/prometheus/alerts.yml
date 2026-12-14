@@ -1,0 +1,20 @@
+groups:
+  - name: demo
+    rules:
+      - alert: ServiceDown
+        expr: up{job="checkout"} == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations: {summary: "checkout is not reachable"}
+      - alert: HighErrorRate
+        expr: |
+          sum by (job) (rate(http_requests_total{status=~"5.."}[1m]))
+            / clamp_min(sum by (job) (rate(http_requests_total[1m])), 1e-9) > 0.05
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "checkout: more than 5% of requests fail"}
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le, job) (rate(http_request_duration_seconds_bucket[1m]))) > 0.5
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "checkout p95 latency above 500ms"}

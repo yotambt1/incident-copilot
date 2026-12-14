@@ -1,0 +1,29 @@
+name: incident-copilot-demo
+
+services:
+  copilot:
+    build: ..
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # empty = offline mode
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    ports: ["8080:8080"]
+
+  checkout:
+    build: ./demo-service
+    ports: ["8000:8000"]
+
+  traffic:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "-c", "while true; do curl -s -o /dev/null checkout:8000/checkout; sleep 0.2; done"]
+    depends_on: [checkout]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./prometheus:/etc/prometheus:ro"]
+    ports: ["9090:9090"]
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes: ["./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["9093:9093"]
