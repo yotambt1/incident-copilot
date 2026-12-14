@@ -1,5 +1,7 @@
 # Incident Copilot
 
+[![CI](https://github.com/yotambt1/incident-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/yotambt1/incident-copilot/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
 An AI assistant for on-call engineers. When Prometheus fires an alert, Incident Copilot gathers evidence (metrics, logs, Kubernetes pod state), checks whether this happened before, finds the matching runbook and writes a short brief: what's broken, the likely cause, and what to check first. When the incident is over, it drafts the postmortem.
 
 ```mermaid
