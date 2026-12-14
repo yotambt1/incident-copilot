@@ -26,7 +26,7 @@ jobs:
       - run: helm lint deploy/helm/incident-copilot
       - run: |
           helm template ic deploy/helm/incident-copilot > /tmp/a.yaml
-          helm template ic deploy/helm/incident-copilot --set rbac.clusterWide=false --set rbac.namespaces={shop} --set persistence.enabled=false > /tmp/b.yaml
+          helm template ic deploy/helm/incident-copilot --set rbac.clusterWide=false --set 'rbac.namespaces={shop}' --set persistence.enabled=false > /tmp/b.yaml
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz
           ./kubeconform -strict -summary /tmp/a.yaml /tmp/b.yaml
 
