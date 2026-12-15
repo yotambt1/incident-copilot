@@ -4,6 +4,10 @@
 
 An AI assistant for on-call engineers. When Prometheus fires an alert, Incident Copilot gathers evidence (metrics, logs, Kubernetes pod state), checks whether this happened before, finds the matching runbook and writes a short brief: what's broken, the likely cause, and what to check first. When the incident is over, it drafts the postmortem.
 
+![Incident board in offline mode: a re-fired HighErrorRate linked to its earlier incident, and a ServiceDown with its runbook checks](docs/board.png)
+
+*The board in offline mode (no API key): runbook checks and links to past incidents. With a key, Claude also fills in the likely cause.*
+
 ```mermaid
 flowchart LR
   PROM[Prometheus] -->|alert rules| AM[Alertmanager]

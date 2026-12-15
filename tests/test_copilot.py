@@ -77,6 +77,15 @@ def test_similar_past_incident_is_surfaced(client):
     assert "bad deploy" in inc["brief"]["next_steps"][0]
 
 
+def test_unrelated_alert_in_same_namespace_is_not_similar(client):
+    client.post("/alerts", json={"alerts": [ALERT]})
+    client.post("/alerts", json={"alerts": [{**ALERT, "status": "resolved"}]})
+    other = {**ALERT, "fingerprint": "zzz", "labels": {**ALERT["labels"], "alertname": "ServiceDown", "job": "payments"},
+             "annotations": {"summary": "payments target is down"}}
+    iid = client.post("/alerts", json={"alerts": [other]}).json()["accepted"][0]
+    assert client.get(f"/incidents/{iid}").json()["similar"] == []
+
+
 def test_feedback_and_postmortem(client):
     iid = client.post("/alerts", json={"alerts": [ALERT]}).json()["accepted"][0]
     client.post("/alerts", json={"alerts": [{**ALERT, "status": "resolved"}]})

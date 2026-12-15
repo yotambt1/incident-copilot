@@ -5,6 +5,8 @@ from collections import Counter
 from .runbooks import tokenize
 
 IGNORED_LABELS = {"severity", "prometheus", "alertname", "instance", "pod"}
+# A different alert has to share most of its words to count; sharing a namespace is not enough.
+MIN_SCORE_OTHER_ALERT = 0.5
 
 
 def _text(alertname: str, labels: dict, summary: str) -> Counter:
@@ -25,6 +27,8 @@ def find_similar(alertname: str, labels: dict, summary: str, past: list[dict], k
         score = overlap / (sum(query.values()) or 1)
         if inc["alertname"] == alertname:
             score += 1.0
+        elif score < MIN_SCORE_OTHER_ALERT:
+            continue
         if inc.get("helpful"):
             score += 0.2  # briefs engineers marked as useful are better hints
         scored.append((score, inc))
